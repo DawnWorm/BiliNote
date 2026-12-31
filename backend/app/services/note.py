@@ -14,6 +14,8 @@ from app.downloaders.bilibili_downloader import BilibiliDownloader
 from app.downloaders.douyin_downloader import DouyinDownloader
 from app.downloaders.local_downloader import LocalDownloader
 from app.downloaders.youtube_downloader import YoutubeDownloader
+from app.db.engine import SessionLocal
+from app.db.transcription_dao import TranscriptionDAO
 from app.db.video_task_dao import delete_task_by_video, insert_video_task
 from app.enmus.exception import NoteErrorEnum, ProviderErrorEnum
 from app.enmus.task_status_enums import TaskStatus
@@ -27,6 +29,7 @@ from app.models.gpt_model import GPTSource
 from app.models.model_config import ModelConfig
 from app.models.notes_model import AudioDownloadResult, NoteResult
 from app.models.transcriber_model import TranscriptResult, TranscriptSegment
+from app.schemas.common import normalize_status, utcnow_naive
 from app.services.constant import SUPPORT_PLATFORM_MAP
 from app.services.provider import ProviderService
 from app.transcriber.base import Transcriber
@@ -349,6 +352,22 @@ class NoteGenerator:
                     f.write(f"Error writing status: {str(e)}")
             except:
                 logger.error(f"写入错误  {e}")
+
+        # 状态双写：文件写入失败也要保证 DB 权威状态更新（D3）
+        try:
+            status_value = normalize_status(status)
+            with SessionLocal() as db:
+                TranscriptionDAO.patch_status(
+                    db,
+                    task_id,
+                    status_value,
+                    message=message,
+                    finished_at=utcnow_naive()
+                    if status_value in {TaskStatus.SUCCESS.value, TaskStatus.FAILED.value}
+                    else None,
+                )
+        except Exception as e:
+            logger.error(f"写入数据库状态失败 (task_id={task_id})：{e}", exc_info=True)
 
     def _handle_exception(self, task_id, exc):
         logger.error(f"任务异常 (task_id={task_id})", exc_info=True)

@@ -1,0 +1,128 @@
+%% BiliNote 第二轮 UX 打磨 — 增量类图（§3.3）
+%% 配套文档：08-round2-architecture.md；ER 图见文档 §3.1
+classDiagram
+    class TranscriptionRecord {
+        +str id
+        +str task_id
+        +str source_type
+        +str platform
+        +str status
+        +str title
+        +datetime created_at
+    }
+    class Note {
+        +str id
+        +str task_id
+        +str category_id
+        +str user_id
+        +str title
+        +str content
+        +int version
+        +bool is_current
+        +datetime created_at
+        +datetime updated_at
+    }
+    class NoteCategoryLink {
+        +str id
+        +str task_id
+        +str category_id
+        +datetime created_at
+    }
+    class NoteCategory {
+        +str id
+        +str name
+        +str parent_id
+        +int sort_order
+        +int note_count
+    }
+    class MigrationRecord {
+        +str version
+        +datetime applied_at
+    }
+
+    class NoteDAO {
+        +to_out(note) NoteOut
+        +upsert_version(db, task_id, ...) Note
+        +create(db, data) Note
+        +update(db, note_id, patch, fields_set) Note
+        +sync_categories(db, task_id, category_ids) void
+        +category_ids_for_task(db, task_id) List~str~
+        +list(db, query) PageResult~NoteOut~
+        +count_by_category(db) Dict
+        +count_uncategorized(db) int
+        +delete_links_by_category(db, category_id) int
+    }
+    class CategoryDAO {
+        +list_with_count(db) List~CategoryOut~
+        +create(db, data) NoteCategory
+        +delete_and_detach(db, category_id) int
+    }
+    class DataMigration {
+        +run_migrations() Dict
+        +migrate_legacy_json() Dict
+        +migrate_single_category_to_links() Dict
+    }
+
+    class NoteOut {
+        +str id
+        +str task_id
+        +List~str~ category_ids
+        +str category_id
+        +int version
+        +bool is_current
+    }
+    class NoteListQuery {
+        +List~str~ category_ids
+        +str category_id
+        +str keyword
+        +str task_id
+        +int page
+        +int page_size
+        +str sort
+    }
+    class PageResult {
+        +List~T~ items
+        +int total
+        +int page
+        +int page_size
+    }
+
+    class SharedMarkdown {
+        +render(content, baseURL) ReactNode
+    }
+    class selectCurrentVersion {
+        +selectCurrentVersion(notes) Note
+    }
+    class NoteLibraryPage {
+        +NoteView view
+        +openEdit(note_id) void
+        +openPreview(note_id) void
+        +backToList() void
+    }
+    class NoteEditDrawer {
+        +List~str~ categoryIds
+        +createCategoryInline(name) str
+        +save() void
+    }
+    class RecentHistory {
+        +str currentTaskId
+        +openRecord(record) void
+        +isHighlighted(task_id) bool
+    }
+
+    TranscriptionRecord "1" --> "0..*" Note : task_id
+    TranscriptionRecord "1" --> "0..*" NoteCategoryLink : task_id
+    NoteCategory "1" --> "0..*" NoteCategoryLink : category_id
+    NoteDAO ..> Note : manages
+    NoteDAO ..> NoteCategoryLink : manages
+    CategoryDAO ..> NoteCategory : manages
+    CategoryDAO --> NoteDAO : delete_links_by_category
+    DataMigration --> NoteDAO : migrate_single_category_to_links
+    NoteDAO ..> NoteOut : returns
+    NoteDAO ..> PageResult : returns
+    NoteListQuery ..> NoteDAO : query
+    NoteLibraryPage --> NoteEditDrawer : view=edit
+    NoteLibraryPage --> SharedMarkdown : view=preview
+    NoteEditDrawer --> SharedMarkdown : live preview
+    SharedMarkdown ..> selectCurrentVersion : uses
+    RecentHistory ..> NoteLibraryPage : navigate task_id

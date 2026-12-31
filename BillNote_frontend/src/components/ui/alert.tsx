@@ -14,7 +14,7 @@ const alertVariants = cva(
         success:
           'text-success bg-card [&>svg]:text-current *:data-[slot=alert-description]:text-success/90',
         warning:
-          'text-[#303133] bg-[#FEF0F0] [&>svg]:text-current *:data-[slot=alert-description]:text-warning/90',
+          'text-warning bg-amber-50 dark:bg-amber-100 [&>svg]:text-current *:data-[slot=alert-description]:text-warning/90',
       },
     },
     defaultVariants: {

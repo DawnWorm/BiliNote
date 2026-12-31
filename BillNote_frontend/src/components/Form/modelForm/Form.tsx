@@ -294,7 +294,7 @@ const ProviderForm = ({ isCreate = false }: { isCreate?: boolean }) => {
       <div className="flex max-w-xl flex-col gap-4">
         <div className="flex flex-col gap-2">
           <span className="font-bold">模型列表</span>
-          <div className={'flex flex-col gap-2 rounded bg-[#FEF0F0] p-2.5'}>
+          <div className={'flex flex-col gap-2 rounded bg-red-50 dark:bg-red-100 p-2.5'}>
             <h2 className={'font-bold'}>注意!</h2>
             <span>请确保已经保存供应商信息,以及通过测试连通性.</span>
           </div>
@@ -310,11 +310,19 @@ const ProviderForm = ({ isCreate = false }: { isCreate?: boolean }) => {
           <span className="font-bold">已启用模型</span>
           <div className={'flex flex-wrap gap-2 rounded  p-2.5'}>
             {
-              models && models.map(model => {
+              models && (models as any[]).map((model: any) => {
                 return (
-                  <span key={model.id} className="inline-flex items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-sm text-blue-700">
-                    {model.model_name}
-                    <button type="button" onClick={() => handelDelete(model.id)} className="hover:text-blue-900">
+                  <span
+                    key={model.id}
+                    className="inline-flex max-w-[240px] items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-sm text-blue-700"
+                    title={model.model_name}
+                  >
+                    <span className="truncate">{model.model_name}</span>
+                    <button
+                      type="button"
+                      onClick={() => handelDelete(model.id)}
+                      className="shrink-0 hover:text-blue-900"
+                    >
                       <X className="h-3 w-3" />
                     </button>
                   </span>

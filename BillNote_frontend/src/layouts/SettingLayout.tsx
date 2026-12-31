@@ -1,60 +1,18 @@
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip.tsx'
-import { Link, Outlet } from 'react-router-dom'
-import { SlidersHorizontal } from 'lucide-react'
+import { Outlet } from 'react-router-dom'
 import React from 'react'
-import logo from '@/assets/icon.svg'
 
 interface ISettingLayoutProps {
   Menu: React.ReactNode
 }
+
+/** 设置区降级为二级布局：左 300px Menu + 右 Outlet，外壳由 ShellLayout 承载。 */
 const SettingLayout = ({ Menu }: ISettingLayoutProps) => {
   return (
-    <div
-      className="h-full w-full"
-      style={{
-        backgroundColor: 'var(--color-muted)',
-      }}
-    >
-      <div className="flex flex-1">
-        {/* 左侧部分：Header + 表单 */}
-        <aside className="flex w-[300px] flex-col border-r border-neutral-200 bg-white">
-          {/* Header */}
-          <header className="flex h-16 items-center justify-between px-6">
-            <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl">
-                <img src={logo} alt="logo" className="h-full w-full object-contain" />
-              </div>
-              <div className="text-2xl font-bold text-gray-800">BiliNote</div>
-            </div>
-            <div>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Link to={'/'}>
-                      <SlidersHorizontal className="text-muted-foreground hover:text-primary cursor-pointer" />
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <span>返回首页</span>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-          </header>
-
-          {/* 表单内容 */}
-          <div className="flex-1 overflow-auto p-4">
-            {/*<NoteForm />*/}
-            {Menu}
-          </div>
+    <div className="h-full w-full bg-background">
+      <div className="flex h-full">
+        <aside className="flex w-[300px] shrink-0 flex-col border-r border-border bg-card">
+          <div className="flex-1 overflow-auto p-4">{Menu}</div>
         </aside>
-
-        {/* 右侧预览区域 */}
         <main className="h-screen flex-1 overflow-hidden">
           <Outlet />
         </main>

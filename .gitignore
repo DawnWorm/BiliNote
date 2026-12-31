@@ -327,3 +327,7 @@ cython_debug/
 # FFmpeg 构建文件（不应该提交到仓库）
 ffmpeg*/
 ffmpg*/
+
+# 本地一键启停脚本（含本机绝对路径，仅本机使用）
+/start-all.sh
+/stop-all.sh

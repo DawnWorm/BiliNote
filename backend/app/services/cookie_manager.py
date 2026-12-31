@@ -3,8 +3,12 @@ from pathlib import Path
 from typing import Optional, Dict
 
 
+# 默认配置放在 backend/config/ 下，基于文件位置解析，避免从不同工作目录启动时读到空配置
+_DEFAULT_COOKIE_FILE = Path(__file__).resolve().parent.parent.parent / "config" / "downloader.json"
+
+
 class CookieConfigManager:
-    def __init__(self, filepath: str = "config/downloader.json"):
+    def __init__(self, filepath: str = str(_DEFAULT_COOKIE_FILE)):
         self.path = Path(filepath)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if not self.path.exists():

@@ -2,108 +2,313 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
-html, body, #root {
-  height: 100%;
-  overflow: hidden;
-}
 
-/* 修改滚动条轨道颜色 */
-::-webkit-scrollbar {
-  width: 8px; /* 控制滚动条的宽度 */
-}
+/*
+ * BiliNote 设计系统 · 天蓝清爽（sky-blue）
+ * 浅色：冷白画布 #F8FAFC + 明亮天蓝 #1A6EF4 + 12px 白卡
+ * 深色：近黑驾驶舱 #0D1420 + 深灰卡 #1A2332 + 亮蓝 #60A5FA
+ * 所有色值取自 sky-blue 变体 design-tokens.md，不混用其他风格。
+ */
 
-/* 修改滚动条的轨道颜色 */
-::-webkit-scrollbar-track {
-  background-color: #f1f1f1; /* 轨道的背景颜色 */
-}
+/* 将项目原有的 neutral/gray/slate/blue 等 Tailwind 色阶映射到本风格，
+   页面无需逐行改色即可整体换肤；深色态在 .dark 中覆盖同名变量。 */
+@theme {
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #eff4fa;
+  --color-neutral-200: #e1e7ef;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #08111f;
 
-/* 修改滚动条的滑块颜色 */
-::-webkit-scrollbar-thumb {
-  background-color: #888; /* 滑块的颜色 */
-  border-radius: 4px; /* 圆角 */
-}
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #eff4fa;
+  --color-gray-200: #e1e7ef;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
 
-/* 当鼠标悬停时，修改滑块颜色 */
-::-webkit-scrollbar-thumb:hover {
-  background-color: #555; /* 悬停时的颜色 */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #eff4fa;
+  --color-slate-200: #e1e7ef;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #1a6ef4;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-sky-700: #0369a1;
+
+  --color-green-50: #ecfdf5;
+  --color-green-100: #d1fae5;
+  --color-green-200: #a7f3d0;
+  --color-green-500: #10b981;
+  --color-green-600: #059669;
+  --color-green-700: #047857;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #b45309;
+  --color-amber-700: #92400e;
+
+  --color-orange-50: #fff7ed;
+  --color-orange-100: #ffedd5;
+  --color-orange-500: #f97316;
+  --color-orange-600: #ea580c;
+
+  --color-violet-50: #f5f3ff;
+  --color-violet-100: #ede9fe;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
+
+  --color-indigo-700: #1e40af;
+
+  --color-pink-100: #fce7f3;
+  --color-pink-700: #be185d;
+  --color-cyan-100: #cffafe;
+  --color-cyan-700: #0e7490;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #3c77fb;
-  --primary-light: #e0eeff;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: var(    --color-neutral-200);
-  --input: oklch(0.922 0 0);
-  --ring: #096dd9;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
+
+  --radius: 0.75rem;
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #1a6ef4;
+  --primary-light: #eff6ff;
+  --primary-text: #1d4ed8;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eff6ff;
+  --secondary-foreground: #1e40af;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #dc2626;
+
+  --border: #e1e7ef;
+  --input: #e1e7ef;
+  --ring: #1a6ef4;
+
+  --chart-1: #1a6ef4;
+  --chart-2: #059669;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #0ea5e9;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #1a6ef4;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #1d4ed8;
+  --sidebar-border: #e1e7ef;
+  --sidebar-ring: #1a6ef4;
+
+  /* sky-blue 签名色：成功 / 待处理 / 危险 / 虚线空态 */
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --dashed-border: #bfdbfe;
+  --dashed-bg: #f8fbff;
+  --surface-2: #f8fafc;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #3c77fb;
-  --primary-light: #e0eeff;
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #e6f7ff;
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  --color-neutral-50: #16202f;
+  --color-neutral-100: #1a2332;
+  --color-neutral-200: #233047;
+  --color-neutral-300: #334155;
+  --color-neutral-400: #64748b;
+  --color-neutral-500: #94a3b8;
+  --color-neutral-600: #cbd5e1;
+  --color-neutral-700: #e2e8f0;
+  --color-neutral-800: #f1f5f9;
+  --color-neutral-900: #f8fafc;
+  --color-neutral-950: #ffffff;
+
+  --color-gray-50: #16202f;
+  --color-gray-100: #1a2332;
+  --color-gray-200: #233047;
+  --color-gray-300: #334155;
+  --color-gray-400: #64748b;
+  --color-gray-500: #94a3b8;
+  --color-gray-600: #cbd5e1;
+  --color-gray-700: #e2e8f0;
+  --color-gray-800: #f1f5f9;
+  --color-gray-900: #f8fafc;
+
+  --color-slate-50: #16202f;
+  --color-slate-100: #1a2332;
+  --color-slate-200: #233047;
+  --color-slate-300: #334155;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f8fafc;
+
+  --color-blue-50: #16294a;
+  --color-blue-100: #1e3a5f;
+  --color-blue-200: #2b4c7e;
+  --color-blue-300: #4b7fc4;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #60a5fa;
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+  --color-blue-900: #dbeafe;
+
+  --color-sky-50: #12283a;
+  --color-sky-100: #17364c;
+  --color-sky-200: #1e4f6b;
+  --color-sky-300: #38bdf8;
+  --color-sky-400: #7dd3fc;
+  --color-sky-500: #38bdf8;
+  --color-sky-600: #7dd3fc;
+  --color-sky-700: #bae6fd;
+
+  --color-green-50: #14332b;
+  --color-green-100: #1a4035;
+  --color-green-200: #246b4d;
+  --color-green-500: #4ade80;
+  --color-green-600: #4ade80;
+  --color-green-700: #86efac;
+
+  --color-red-50: #3b1d25;
+  --color-red-100: #4a2230;
+  --color-red-200: #7f3442;
+  --color-red-400: #f87171;
+  --color-red-500: #f87171;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+
+  --color-amber-50: #3a2a12;
+  --color-amber-100: #4a3618;
+  --color-amber-200: #6b4e1e;
+  --color-amber-500: #fbbf24;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fde68a;
+
+  --color-orange-50: #3a2416;
+  --color-orange-100: #4a2e1a;
+  --color-orange-500: #fb923c;
+  --color-orange-600: #fb923c;
+
+  --color-violet-50: #2a2245;
+  --color-violet-100: #362c57;
+  --color-violet-500: #a78bfa;
+  --color-violet-600: #a78bfa;
+
+  --color-indigo-700: #93c5fd;
+
+  --color-pink-100: #4a2438;
+  --color-pink-700: #f9a8d4;
+  --color-cyan-100: #164e63;
+  --color-cyan-700: #67e8f9;
+
+  --background: #0d1420;
+  --foreground: #f8fafc;
+  --card: #1a2332;
+  --card-foreground: #f8fafc;
+  --popover: #1a2332;
+  --popover-foreground: #f8fafc;
+
+  --primary: #60a5fa;
+  --primary-light: #1e3a5f;
+  --primary-text: #93c5fd;
+  --primary-foreground: #0d1420;
+
+  --secondary: #233047;
+  --secondary-foreground: #e2e8f0;
+  --muted: #1a2332;
+  --muted-foreground: #94a3b8;
+  --accent: #233047;
+  --accent-foreground: #f8fafc;
+  --destructive: #f87171;
+
+  --border: #233047;
+  --input: #233047;
+  --ring: #60a5fa;
+
+  --chart-1: #60a5fa;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #38bdf8;
+
+  --sidebar: #111b2a;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0d1420;
+  --sidebar-accent: #1a2332;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #233047;
+  --sidebar-ring: #60a5fa;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --dashed-border: #2b4c7e;
+  --dashed-bg: #111b2a;
+  --surface-2: #16202f;
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -112,6 +317,7 @@ html, body, #root {
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-light: var(--primary-light);
+  --color-primary-text: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -136,13 +342,219 @@ html, body, #root {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-dashed-border: var(--dashed-border);
+  --color-dashed-bg: var(--dashed-bg);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background text-foreground;
+    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+}
+
+/* 滚动条跟随主题 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+
+/* 历史遗留的硬编码白底，在深色模式下切到主题卡片色。
+   视频封面的白色半透明遮罩（bg-white/15 等）保持原样。 */
+.dark .bg-white {
+  background-color: var(--card);
+}
+
+.dark .bg-white\/95 {
+  background-color: color-mix(in oklab, var(--card) 95%, transparent);
+}
+
+/* Lottie 插画原稿带白色底板，深色模式反转并回转色相，保留蓝色主调 */
+.dark .lottie-art {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* sky-blue 签名：12px 白卡 / 8px 控件 / 虚线空态 / 彩色状态胶囊 */
+.surface-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.dashed-panel {
+  border: 1.5px dashed var(--dashed-border);
+  border-radius: 12px;
+  background: var(--dashed-bg);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.page-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
+.page-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--primary-text);
+}
+
+/* 侧栏激活项左侧的 10% 蓝色胶囊（sky-blue nav-active 签名） */
+.nav-item-active {
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  color: var(--primary-text);
+  font-weight: 500;
+}
+
+/* Markdown 正文：github-markdown-light 是硬编码浅色，且在组件内后加载，
+   这里用双类名提高优先级，避免它的 white background 覆盖主题底色。 */
+.markdown-body.markdown-body {
+  background: transparent;
+}
+
+.dark .markdown-body.markdown-body {
+  background: transparent;
+}
+
+.dark .markdown-body {
+  color: var(--foreground);
+}
+
+.dark .markdown-body h1,
+.dark .markdown-body h2,
+.dark .markdown-body h3,
+.dark .markdown-body h4,
+.dark .markdown-body a {
+  color: #60a5fa;
+  border-bottom-color: #233047;
+}
+
+.dark .markdown-body blockquote {
+  color: #94a3b8;
+  border-left-color: #3b82f6;
+}
+
+.dark .markdown-body code {
+  background: #1a2332;
+  color: #e2e8f0;
+}
+
+.dark .markdown-body pre {
+  background: #111b2a;
+}
+
+.dark .markdown-body table,
+.dark .markdown-body th,
+.dark .markdown-body td {
+  border-color: #233047;
+}
+
+.dark .markdown-body table tr {
+  background: #1a2332;
+}
+
+.dark .markdown-body th {
+  background: #233047;
+}
+
+.dark .markdown-body tr:nth-child(2n) {
+  background: #16202f;
+}
+
+/* github-markdown-light 的 hr 用 background-color 画横线，不是 border */
+.dark .markdown-body hr {
+  background-color: #233047;
+  border-color: #233047;
+}
+
+.dark .markdown-body kbd {
+  background: #233047;
+  border-color: #334155;
+  color: #e2e8f0;
+  box-shadow: none;
+}
+
+.dark .markdown-body img {
+  background: #1a2332;
+}
+
+/* Markmap 思维导图：markmap-view 运行时注入的样式把 --markmap-text-color 写死为 #333，
+   其内置深色变体只认 .markmap-dark 祖先（本项目使用 next-themes 的 .dark），
+   因此深色下文字是深灰、几乎不可见。这里改用主题令牌，并提亮默认分支连线。 */
+.dark .markmap.markmap {
+  --markmap-text-color: var(--foreground);
+  --markmap-a-color: #60a5fa;
+  --markmap-a-hover-color: #93c5fd;
+  --markmap-code-bg: #233047;
+  --markmap-code-color: #e2e8f0;
+  --markmap-circle-open-bg: #0d1420;
+  --markmap-highlight-bg: #4a3618;
+  --markmap-highlight-node-bg: #3a2a12;
+}
+
+.dark .markmap-link {
+  filter: brightness(1.45);
 }

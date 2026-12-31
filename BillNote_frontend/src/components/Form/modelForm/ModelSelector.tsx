@@ -64,8 +64,8 @@ export function ModelSelector({ providerId }: ModelSelectorProps) {
       </div>
 
       <Select value={selectedModel} onValueChange={setSelectedModel}>
-        <SelectTrigger className="w-[300px]">
-          <SelectValue placeholder="请选择模型" />
+        <SelectTrigger className="w-[300px] max-w-full min-w-0">
+          <SelectValue className="block truncate" placeholder="请选择模型" />
         </SelectTrigger>
         <SelectContent>
           <div className="p-2">
@@ -77,8 +77,10 @@ export function ModelSelector({ providerId }: ModelSelectorProps) {
             />
           </div>
           {filteredModels.map((model, index) => (
-            <SelectItem key={`${model.id}-${index}`} value={model.id}>
-              {model.id}
+            <SelectItem key={`${model.id}-${index}`} value={model.id} className="min-w-0">
+              <span className="block truncate" title={model.id}>
+                {model.id}
+              </span>
             </SelectItem>
           ))}
         </SelectContent>

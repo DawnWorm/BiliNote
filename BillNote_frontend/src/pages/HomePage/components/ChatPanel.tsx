@@ -172,7 +172,12 @@ export default function ChatPanel({ taskId, mode, onModeChange }: ChatPanelProps
           </div>
         ),
         variant: 'filled' as const,
-        styles: { content: { background: '#3b82f6', color: '#fff' } },
+        styles: {
+          content: {
+            background: 'var(--primary)',
+            color: 'var(--primary-foreground)',
+          },
+        },
       },
       ai: {
         placement: 'start' as const,

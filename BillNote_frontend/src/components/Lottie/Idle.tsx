@@ -4,7 +4,7 @@ import loadingJson from '@/assets/Lottie/idle.json'
 
 const Idle: FC = () => {
   return (
-    <div className="flex items-center justify-center">
+    <div className="lottie-art flex items-center justify-center">
       <Lottie animationData={loadingJson} loop autoplay style={{ width: 350, height: 350 }} />
     </div>
   )

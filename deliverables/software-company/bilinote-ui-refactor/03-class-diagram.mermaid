@@ -1,0 +1,197 @@
+classDiagram
+    class TranscriptionRecord {
+        +str id
+        +str task_id
+        +str user_id
+        +str source_type
+        +str platform
+        +str video_id
+        +str video_url
+        +str title
+        +str cover_url
+        +str local_file_path
+        +float duration
+        +str status
+        +str error_message
+        +str config_snapshot
+        +str transcript_path
+        +str batch_id
+        +datetime created_at
+        +datetime updated_at
+        +datetime finished_at
+    }
+    class Note {
+        +str id
+        +str task_id
+        +str category_id
+        +str user_id
+        +str title
+        +str content
+        +int version
+        +bool is_current
+        +str style
+        +str model_name
+        +datetime created_at
+        +datetime updated_at
+    }
+    class NoteCategory {
+        +str id
+        +str name
+        +str parent_id
+        +int sort_order
+        +str user_id
+        +datetime created_at
+        +datetime updated_at
+    }
+    class MigrationRecord {
+        +str version
+        +datetime applied_at
+    }
+
+    class TranscriptionDAO {
+        +upsert(db, data) TranscriptionRecord
+        +get_by_task_id(db, task_id) TranscriptionRecord
+        +patch_status(db, task_id, status, message, finished_at) bool
+        +list(db, query) PageResult
+        +delete(db, task_id) int
+        +mark_interrupted_failed(db, message) int
+        +aggregate_batch(db, batch_id) BatchProgress
+    }
+    class NoteDAO {
+        +upsert_version(db, task_id, content, style, model_name) Note
+        +create(db, data) Note
+        +update(db, note_id, patch) Note
+        +delete_by_task(db, task_id) int
+        +list(db, query) PageResult
+        +versions(db, task_id) List~Note~
+        +prune_versions(db, keep, days) int
+    }
+    class CategoryDAO {
+        +list_with_count(db) List~CategoryOut~
+        +create(db, data) NoteCategory
+        +update(db, cat_id, patch) NoteCategory
+        +delete_and_detach(db, cat_id) int
+    }
+    class LibraryService {
+        +delete_task_cascade(task_id) bool
+        +retry(task_id) str
+        +migrate_legacy_json() void
+    }
+    class DataMigration {
+        +run_migrations() void
+        +migrate_legacy_json() dict
+        +mark_stale_tasks_failed() int
+    }
+
+    class PageResult {
+        +List~T~ items
+        +int total
+        +int page
+        +int page_size
+    }
+    class TranscriptionOut {
+        +str task_id
+        +str source_type
+        +str platform
+        +str status
+        +str title
+        +str created_at
+    }
+    class NoteOut {
+        +str id
+        +str task_id
+        +str category_id
+        +str title
+        +str content
+        +int version
+        +bool is_current
+    }
+    class BatchProgressOut {
+        +str batch_id
+        +int total
+        +int success
+        +int failed
+        +int running
+        +List~dict~ items
+    }
+
+    class useLibraryStore {
+        +TranscriptionRecord[] transcriptions
+        +Note[] notes
+        +NoteCategory[] categories
+        +object filters
+        +int total
+        +loadTranscriptions(q) Promise
+        +loadNotes(q) Promise
+        +loadCategories() Promise
+        +retryTranscription(taskId) Promise
+        +deleteTranscription(taskId) Promise
+        +saveNote(id, patch) Promise
+        +deleteNote(id) Promise
+        +createCategory(name) Promise
+        +deleteCategory(id) Promise
+    }
+    class useTaskStore {
+        +Task[] tasks
+        +str currentTaskId
+        +Batch[] batches
+        +addPendingTask(taskId, platform, formData, setAsCurrent) void
+        +updateTaskContent(id, patch) void
+        +removeTaskLocal(id) void
+        +setCurrentTask(id) void
+    }
+    class transcriptionApi {
+        +list(q) Promise~PageResult~
+        +get(taskId) Promise~TranscriptionOut~
+        +remove(taskId) Promise
+        +retry(taskId) Promise~str~
+    }
+    class noteApi {
+        +list(q) Promise~PageResult~
+        +get(id) Promise~NoteOut~
+        +create(data) Promise~NoteOut~
+        +update(id, patch) Promise~NoteOut~
+        +remove(id) Promise
+        +versions(taskId) Promise~NoteOut[]~
+    }
+    class categoryApi {
+        +list() Promise~NoteCategory[]~
+        +create(data) Promise~NoteCategory~
+        +update(id, patch) Promise~NoteCategory~
+        +remove(id) Promise
+    }
+    class localApi {
+        +upload(file) Promise~LocalUploadOut~
+        +generate(files, config) Promise~BatchProgressOut~
+        +getBatch(batchId) Promise~BatchProgressOut~
+    }
+    class bootstrapLibrary {
+        +bootstrapLibrary() Promise~void~
+        +isBootstrapped() bool
+        +reconcileLocalTasks() void
+    }
+
+    bootstrapLibrary --> useLibraryStore : overwrites with backend data
+    bootstrapLibrary --> useTaskStore : drops terminal cached tasks
+    bootstrapLibrary --> transcriptionApi : calls
+    bootstrapLibrary --> noteApi : calls
+    bootstrapLibrary --> categoryApi : calls
+    TranscriptionRecord "1" --> "0..*" Note : task_id
+    NoteCategory "1" --> "0..*" Note : category_id
+    MigrationRecord "1" --> "0..1" TranscriptionRecord : version gate
+    TranscriptionDAO ..> TranscriptionRecord : manages
+    NoteDAO ..> Note : manages
+    CategoryDAO ..> NoteCategory : manages
+    LibraryService --> TranscriptionDAO : uses
+    LibraryService --> NoteDAO : uses
+    LibraryService --> CategoryDAO : uses
+    DataMigration --> LibraryService : uses
+    useLibraryStore --> transcriptionApi : calls
+    useLibraryStore --> noteApi : calls
+    useLibraryStore --> categoryApi : calls
+    useLibraryStore --> localApi : calls
+    useTaskStore ..> noteApi : polling via get_task_status
+    transcriptionApi ..> TranscriptionOut : returns
+    noteApi ..> NoteOut : returns
+    localApi ..> BatchProgressOut : returns
+    TranscriptionDAO ..> PageResult : returns

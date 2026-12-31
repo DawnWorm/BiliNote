@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { Popconfirm } from 'antd'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -413,14 +414,23 @@ export default function Transcriber() {
                           </div>
                         )}
                       </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-red-500 hover:text-red-600"
-                        onClick={() => handleDeleteCustomModel(name)}
+                      {/* R-07 #8：删除自定义模型补二次确认，取消不执行 */}
+                      <Popconfirm
+                        title={`删除自定义模型「${name}」？`}
+                        description="将删除该模型条目及其本地文件，不可恢复。"
+                        okText="删除"
+                        okButtonProps={{ danger: true }}
+                        onConfirm={() => handleDeleteCustomModel(name)}
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label="删除自定义模型"
+                          className="text-red-500 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </Popconfirm>
                     </div>
                   )
                 })}

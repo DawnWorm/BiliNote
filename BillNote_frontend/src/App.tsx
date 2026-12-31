@@ -1,5 +1,5 @@
 import './App.css'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, HashRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { useTaskPolling } from '@/hooks/useTaskPolling.ts'
 import { useCheckBackend } from '@/hooks/useCheckBackend.ts'
@@ -7,12 +7,16 @@ import { systemCheck } from '@/services/system.ts'
 import BackendInitDialog from '@/components/BackendInitDialog'
 import StartupBanner from '@/components/SystemDiagnostic/StartupBanner'
 import BackendHealthIndicator from '@/components/BackendHealth/BackendHealthIndicator'
-import Index from '@/pages/Index.tsx'
+import ShellLayout from '@/layouts/ShellLayout'
+import { bootstrapLibrary } from '@/store/bootstrap'
 import { HomePage } from './pages/HomePage/Home.tsx'
 
 // 非首屏页面使用 React.lazy 按需加载
 const Onboarding = lazy(() => import('@/pages/Onboarding'))
 const SettingPage = lazy(() => import('./pages/SettingPage/index.tsx'))
+const OfflineTranscribePage = lazy(() => import('@/pages/OfflineTranscribePage'))
+const HistoryPage = lazy(() => import('@/pages/HistoryPage'))
+const NoteLibraryPage = lazy(() => import('@/pages/NoteLibraryPage'))
 
 // 桌面端首启引导守卫：未完成 onboarding 时强制跳到 /onboarding
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
@@ -25,6 +29,7 @@ function OnboardingGuard({ children }: { children: React.ReactNode }) {
 const Model = lazy(() => import('@/pages/SettingPage/Model.tsx'))
 const ProviderForm = lazy(() => import('@/components/Form/modelForm/Form.tsx'))
 const AboutPage = lazy(() => import('@/pages/SettingPage/about.tsx'))
+const AppearancePage = lazy(() => import('@/pages/SettingPage/Appearance.tsx'))
 const Monitor = lazy(() => import('@/pages/SettingPage/Monitor.tsx'))
 const Downloader = lazy(() => import('@/pages/SettingPage/Downloader.tsx'))
 const DownloaderForm = lazy(() => import('@/components/Form/DownloaderForm/Form.tsx'))
@@ -34,12 +39,26 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 function App() {
   useTaskPolling(3000) // 每 3 秒轮询一次
   const { loading, initialized, failed, lastError, retry } = useCheckBackend()
+  const [libraryReady, setLibraryReady] = useState(false)
 
   // 在后端初始化完成后执行系统检查
   useEffect(() => {
     if (initialized) {
       systemCheck()
     }
+  }, [initialized])
+
+  // 后端就绪后、渲染路由前统一回灌三域数据（失败只降级，不阻塞）
+  useEffect(() => {
+    if (!initialized) {
+      setLibraryReady(false)
+      return
+    }
+    let cancelled = false
+    bootstrapLibrary().finally(() => {
+      if (!cancelled) setLibraryReady(true)
+    })
+    return () => { cancelled = true }
   }, [initialized])
 
   // 如果后端还未初始化，显示初始化对话框（loading 或 failed 都展示，由 dialog 内部决定渲染哪一态）
@@ -57,11 +76,22 @@ function App() {
     )
   }
 
+  if (!libraryReady) {
+    return (
+      <>
+        <StartupBanner />
+        <div className="flex h-screen items-center justify-center text-sm text-neutral-500">
+          正在从后端恢复转写记录与笔记…
+        </div>
+      </>
+    )
+  }
+
   // 桌面端使用 HashRouter 避免刷新 404；Web 端继续使用 BrowserRouter
   const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
   const Router = isTauri ? HashRouter : BrowserRouter
 
-  // 后端已初始化，渲染主应用
+  // 后端已初始化且回灌完成，渲染主应用
   return (
     <>
       <StartupBanner />
@@ -70,8 +100,14 @@ function App() {
         <Suspense fallback={<div className="flex h-screen items-center justify-center">加载中…</div>}>
           <Routes>
             <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/" element={<OnboardingGuard><Index /></OnboardingGuard>}>
+            <Route
+              path="/"
+              element={<OnboardingGuard><ShellLayout /></OnboardingGuard>}
+            >
               <Route index element={<HomePage />} />
+              <Route path="offline" element={<OfflineTranscribePage />} />
+              <Route path="history" element={<HistoryPage />} />
+              <Route path="notes" element={<NoteLibraryPage />} />
               <Route path="settings" element={<SettingPage />}>
                 <Route index element={<Navigate to="model" replace />} />
                 <Route path="model" element={<Model />}>
@@ -83,6 +119,7 @@ function App() {
                 </Route>
                 <Route path="transcriber" element={<TranscriberPage />} />
                 <Route path="monitor" element={<Monitor />}></Route>
+                <Route path="appearance" element={<AppearancePage />}></Route>
                 <Route path="about" element={<AboutPage />}></Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Route>

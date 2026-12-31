@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Copy, Download, BrainCircuit, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
@@ -30,6 +30,10 @@ interface NoteHeaderProps {
   setShowTranscribe: (show: boolean) => void
   showChat?: false | 'half' | 'full'
   setShowChat?: (mode: false | 'half' | 'full') => void
+  viewMode?: 'map' | 'preview'
+  setViewMode?: (mode: 'map' | 'preview') => void
+  /** 追加到右侧操作区的自定义按钮（本轮用于「去编辑」，R-03）。 */
+  extraActions?: ReactNode
 }
 
 export function MarkdownHeader({
@@ -47,8 +51,9 @@ export function MarkdownHeader({
   setShowTranscribe,
   showChat,
   setShowChat,
-  viewMode,
+  viewMode = 'preview',
   setViewMode,
+  extraActions,
 }: NoteHeaderProps) {
   const [copied, setCopied] = useState(false)
 
@@ -128,12 +133,13 @@ export function MarkdownHeader({
 
       {/* 右侧操作按钮 */}
       <div className="flex items-center gap-1">
+        {extraActions}
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 onClick={() => {
-                  setViewMode(viewMode == 'preview' ? 'map' : 'preview')
+                  setViewMode?.(viewMode == 'preview' ? 'map' : 'preview')
                 }}
                 variant="ghost"
                 size="sm"

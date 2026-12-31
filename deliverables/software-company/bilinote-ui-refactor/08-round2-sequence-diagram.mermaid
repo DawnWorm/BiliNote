@@ -1,0 +1,100 @@
+%% BiliNote 第二轮 UX 打磨 — 4 条关键时序图（§4.1~§4.4）
+%% 配套文档：08-round2-architecture.md
+%% 说明：四个独立 sequenceDiagram，使用 Mermaid 时请分别渲染。
+
+%% ========== 4.1 编辑视图多分类保存（含现场建分类）==========
+sequenceDiagram
+    participant U as 用户
+    participant P as NoteLibraryPage
+    participant E as NoteEditDrawer(view=edit)
+    participant C as CategoryDAO/router
+    participant N as NoteDAO/router
+    participant DB as SQLite
+
+    U->>P: 点击笔记「编辑」
+    P->>P: navigate('/notes?view=edit&note_id=xxx')
+    P->>N: GET /notes/xxx + GET /note-categories
+    N-->>P: NoteOut(category_ids[]) + 分类列表
+    P->>E: 渲染覆盖式编辑视图(多选已勾选)
+    U->>E: 点「新建分类」输入「测试分类」
+    E->>C: POST /api/note-categories {name}
+    C->>DB: 插入分类(唯一约束校验)
+    C-->>E: CategoryOut(id) → 追加到列表并默认勾选
+    U->>E: 勾选 a/b/新分类，点保存
+    E->>N: PUT /notes/xxx {title,content,category_ids:[a,b,new]}
+    N->>N: 读 model_fields_set → 含 category_ids
+    N->>DB: 旧版本 is_current=False；插入 version+1 is_current=True
+    N->>DB: sync_categories(task_id,[a,b,new]) 删旧关联+插新关联
+    N->>DB: 镜像 notes.category_id = a
+    N-->>E: 新 NoteOut(code=0)
+    E->>P: onSaved → 返回列表 + refreshAll
+    P->>DB: GET /notes + /note-categories + 未分类计数
+    P-->>U: 新版本/分类勾选态/侧栏计数均更新
+
+%% ========== 4.2 转写结果「去编辑」跨页跳转 ==========
+sequenceDiagram
+    participant U as 用户
+    participant MV as MarkdownViewer(Home)
+    participant TS as useTaskStore
+    participant R as react-router
+    participant LP as NoteLibraryPage
+    participant N as NoteDAO/router
+
+    U->>MV: 转写完成，预览区点「去编辑」
+    MV->>MV: selectCurrentVersion(task.markdown) 定位当前版本
+    alt 当前版本有 ver_id(=note.id)
+        MV->>R: navigate('/notes?view=edit&note_id=ver_id')
+    else 该任务尚无笔记
+        MV->>R: navigate('/notes?view=edit&task_id=task_id')
+    end
+    R->>LP: 挂载/复用 NoteLibraryPage 读取 ?view=edit
+    LP->>N: note_id → GET /notes/{id}（或 task_id → GET /notes?task_id=）
+    N-->>LP: 对应笔记(内容/版本一致)
+    LP->>LP: 渲染覆盖式编辑视图(非弹窗)
+    U->>LP: 点「返回笔记管理」
+    LP->>R: navigate('/notes') 清 view 参数，恢复筛选/滚动
+
+%% ========== 4.3 笔记卡片 → 预览详情 → 返回（→ 编辑）==========
+sequenceDiagram
+    participant U as 用户
+    participant C as NoteCard
+    participant P as NoteLibraryPage
+    participant PV as NotePreviewView
+    participant SM as SharedMarkdown
+    participant N as NoteDAO/router
+
+    U->>C: 点击卡片
+    C->>P: onPreview(note.id)
+    P->>P: 保存 scrollTop 到 ref；navigate('/notes?view=preview&note_id=id')
+    P->>N: GET /notes/{id} + GET /notes/{id}/versions
+    N-->>P: 当前版本正文 + 版本列表
+    P->>PV: 渲染覆盖视图(顶部返回 + 编辑入口)
+    PV->>SM: SharedMarkdown(content=selectCurrentVersion(versions).content)
+    SM-->>PV: 与转写结果页逐字一致的渲染
+    U->>PV: 点「编辑」
+    PV->>P: navigate('/notes?view=edit&note_id=id')
+    U->>PV: 或点「返回笔记管理」
+    PV->>P: navigate('/notes') 清 view
+    P->>P: useLayoutEffect 恢复 scrollTop + store 筛选态
+
+%% ========== 4.4 历史查看后 RecentHistory 高亮联动 ==========
+sequenceDiagram
+    participant U as 用户
+    participant H as HistoryPage/RecentHistory
+    participant R as react-router
+    participant HM as Home.tsx
+    participant TF as taskFromRecord
+    participant TS as useTaskStore
+    participant RH as RecentHistory
+
+    U->>H: 点历史记录「查看」(在线/离线统一)
+    H->>R: navigate('/?task_id=xxx')
+    R->>HM: Home 读取 useSearchParams.task_id
+    HM->>TF: await loadTaskFromBackend(task_id)
+    TF->>TF: buildTaskFromRecord(notes 映射 Markdown 含 is_current)
+    TF-->>HM: Task
+    HM->>TS: setCurrentTask(task) → currentTaskId=task_id
+    HM->>RH: 渲染(订阅 currentTaskId)
+    RH->>RH: items.map(item => isHighlighted = (item.task_id===currentTaskId))
+    RH-->>U: 对应记录高亮+选中(aria-selected)
+    Note over R,RH: 刷新后 URL 仍带 task_id → 重放本流程，高亮保持

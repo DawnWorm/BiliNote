@@ -1,6 +1,7 @@
 import { useTaskStore } from '@/store/taskStore'
 import { ScrollArea } from '@/components/ui/scroll-area.tsx'
 import { Badge } from '@/components/ui/badge.tsx'
+import { Popconfirm } from 'antd'
 import { cn } from '@/lib/utils.ts'
 import { Trash } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
@@ -146,27 +147,31 @@ const NoteHistory: FC<NoteHistoryProps> = ({ onSelect, selectedId }) => {
               </div>
 
               <div>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        size="small"
-                        variant="ghost"
-                        onClick={e => {
-                          e.stopPropagation()
-                          removeTask(task.id)
-                        }}
-                        className="shrink-0"
-                      >
-                        <Trash className="text-muted-foreground h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>删除</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                {/* R-07 #7：删除笔记（连同后端记录与全部版本）补二次确认，取消不执行。
+                    Popconfirm 直接包裹 shadcn Button（forwardRef 原生 button，可承载
+                    触发事件与定位 ref），点击冒泡仍被阻断以免误触发卡片选中。 */}
+                <Popconfirm
+                  title="确认删除该笔记？"
+                  description="删除后其后端转写记录与全部笔记版本将一并移除，且不可恢复。"
+                  okText="删除"
+                  okButtonProps={{ danger: true }}
+                  onConfirm={() => {
+                    removeTask(task.id)
+                  }}
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label="删除"
+                    onClick={e => {
+                      e.stopPropagation()
+                    }}
+                    className="shrink-0"
+                  >
+                    <Trash className="text-muted-foreground h-4 w-4" />
+                  </Button>
+                </Popconfirm>
               </div>
               {/*<div className="shrink-0">*/}
               {/*  {task.status === 'SUCCESS' && <Badge variant="default">已完成</Badge>}*/}

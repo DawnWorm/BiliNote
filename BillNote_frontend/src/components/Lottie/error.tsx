@@ -4,7 +4,7 @@ import error from '@/assets/Lottie/Error.json'
 
 const Error: FC = () => {
   return (
-    <div className="flex items-center justify-center">
+    <div className="lottie-art flex items-center justify-center">
       <Lottie
         animationData={error}
         loop

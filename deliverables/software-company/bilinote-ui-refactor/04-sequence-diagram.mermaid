@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant FE as NoteForm/useTaskPolling
+    participant API as routers/note.py
+    participant EX as task_serial_executor
+    participant NG as NoteGenerator
+    participant DAO as transcription_dao/note_dao
+    participant FS as note_results/
+
+    FE->>API: POST /api/generate_note
+    API->>API: 转写模型就绪门禁
+    API->>DAO: upsert_transcription PENDING source_type=online config_snapshot
+    API->>NG: _update_status PENDING
+    NG->>FS: 写 task_id.status.json
+    API->>EX: background_tasks.add_task run_note_task
+    API-->>FE: code=0 data=task_id
+    FE->>FE: useTaskStore.addPendingTask 启动 3s 轮询
+
+    EX->>NG: generate 流水线
+    loop 每个阶段
+        NG->>NG: PARSING DOWNLOADING TRANSCRIBING SUMMARIZING SAVING
+        NG->>FS: 写 status.json
+        NG->>DAO: patch_status 同阶段写库
+    end
+    NG->>FS: 写 _transcript.json _markdown.md
+    EX->>FS: save_note_to_file 写 task_id.json
+    EX->>DAO: upsert_note version=1 is_current=True
+    EX->>DAO: patch_status SUCCESS finished_at transcript_path
+    NG->>DAO: _save_metadata 写 video_tasks 保留原逻辑
+
+    loop 每 3 秒
+        FE->>API: GET /api/task_status/task_id
+        API->>DAO: 查 DB 状态 优先
+        API->>FS: 成功时读取 task_id.json 作为 result
+        API-->>FE: status result message task_id
+    end
+    FE->>FE: SUCCESS 则 useTaskStore.removeTaskLocal
+    FE->>DAO: useLibraryStore.loadTranscriptions 与 loadNotes 刷新
